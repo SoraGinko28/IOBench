@@ -1,9 +1,9 @@
 from dataclasses import dataclass
+from inspect import signature
 from typing import Any
 
 import torch
 from torch.distributed.device_mesh import DeviceMesh
-from torch.distributed.fsdp import fully_shard
 from torch.distributed.tensor import DTensor, Replicate, Shard, distribute_tensor
 from torch.distributed.tensor.parallel import (
     ColwiseParallel,
@@ -11,8 +11,20 @@ from torch.distributed.tensor.parallel import (
     parallelize_module,
 )
 
+try:
+    from torch.distributed.fsdp import fully_shard
+except ImportError:  # PyTorch 2.5
+    from torch.distributed._composable.fsdp import fully_shard
+
 from .model_builder import DTYPES, model_from_config
 from .models import load_model_config
+
+# Newer PyTorch can build the meta optimizer layout without source-rank traffic.
+_LOCAL_SOURCE = (
+    {"src_data_rank": None}
+    if "src_data_rank" in signature(distribute_tensor).parameters
+    else {}
+)
 
 
 @dataclass(frozen=True)
@@ -287,7 +299,14 @@ def _build_model(model_spec, pspec, device, state):
         dp_mesh = mesh
 
     placement = _placement_fn(model, pspec.placement_policy, pspec.dp_shard)
-    fully_shard(model, mesh=dp_mesh, shard_placement_fn=placement)
+    shard_options = {}
+    if placement is not None:
+        if "shard_placement_fn" not in signature(fully_shard).parameters:
+            raise ValueError(
+                "This placement policy requires FSDP2 shard_placement_fn support"
+            )
+        shard_options["shard_placement_fn"] = placement
+    fully_shard(model, mesh=dp_mesh, **shard_options)
 
     if device != "meta":
         target = (
@@ -328,9 +347,7 @@ def _build_model(model_spec, pspec, device, state):
                         Replicate() if name == "replica" else Shard(0)
                         for name in mesh.mesh_dim_names
                     ]
-                    value = distribute_tensor(
-                        flat, mesh, placements, src_data_rank=None
-                    )
+                    value = distribute_tensor(flat, mesh, placements, **_LOCAL_SOURCE)
                     if device != "meta":
                         value = DTensor.from_local(
                             torch.empty_like(value.to_local(), device=target),

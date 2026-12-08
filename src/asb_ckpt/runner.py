@@ -70,7 +70,8 @@ def launch(case, mode, path, work, hosts_cfg=None):
                 ssh_target = entry["ip"] or entry["hostname"]
                 procs.append(
                     subprocess.Popen(
-                        ["ssh", "-oBatchMode=yes", ssh_target, shlex.join(remote)]
+                        ["ssh", "-oBatchMode=yes", ssh_target, shlex.join(remote)],
+                        stdout=2,
                     )
                 )
             for p in procs:
@@ -81,7 +82,7 @@ def launch(case, mode, path, work, hosts_cfg=None):
                 if p.poll() is None:
                     p.terminate()
     elif n == 1:
-        subprocess.run([sys.executable] + args + ["--single"], check=True)
+        subprocess.run([sys.executable] + args + ["--single"], check=True, stdout=2)
     else:
         if sys.platform == "darwin":
             with socket.socket() as s:
@@ -90,7 +91,9 @@ def launch(case, mode, path, work, hosts_cfg=None):
             rendezvous = ["--master-addr=127.0.0.1", f"--master-port={port}"]
         else:
             rendezvous = ["--standalone"]
-        subprocess.run(cmd + rendezvous + [f"--nproc-per-node={n}"] + args, check=True)
+        subprocess.run(
+            cmd + rendezvous + [f"--nproc-per-node={n}"] + args, check=True, stdout=2
+        )
     return read(out)
 
 

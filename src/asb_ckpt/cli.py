@@ -7,6 +7,7 @@ from .schemas import CliError
 
 MODULES = {
     "doctor": "doctor",
+    "bench": "bench",
     "plan": "planner",
     "run": "runner",
     "score": "scorer",
@@ -19,6 +20,18 @@ def main(argv=None):
     parser = argparse.ArgumentParser(prog="asb-ckpt")
     subs = parser.add_subparsers(dest="command", required=True)
     for fn, required, optional, flags in [
+        (
+            "bench",
+            "target-root output-dir",
+            (
+                "suite local-work-dir storage-budget-gib division engine ranks sink device "
+                "hosts storage-adapter cross-verify-device baseline sla-config"
+            ),
+            (
+                "resume keep-checkpoints record-file-hashes allow-same-fs "
+                "allow-unverified-cold skip-doctor"
+            ),
+        ),
         (
             "doctor",
             "target-root local-work-dir",
@@ -45,6 +58,8 @@ def main(argv=None):
         p.set_defaults(handler=fn)
         for name in (required + " " + optional).split():
             opts = {"required": name in required.split()}
+            if name == "suite" and fn == "bench":
+                opts["default"] = "standard-v1-L0"
             if name == "engine":
                 opts.update(
                     choices=["dcp", "gdcp"] + (["all"] if fn == "doctor" else []),
@@ -89,8 +104,8 @@ def main(argv=None):
         print(
             json.dumps(
                 CliError(
-                    msg
-                    if msg in ("preflight_failed", "budget_exceeded")
+                    msg.partition(":")[0]
+                    if msg.partition(":")[0] in ("preflight_failed", "budget_exceeded")
                     else "command_failed",
                     msg,
                 ).json()

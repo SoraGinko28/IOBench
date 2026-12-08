@@ -2,6 +2,18 @@
 
 ## Quickstart
 
+Install with `pip install git+https://github.com/SoraGinko28/IOBench.git` and run the default native DCP suite.
+
+```sh
+asb-ckpt bench --target-root /mnt/target/ckpt --output-dir ./out
+```
+
+For GDCP, install `pip install "asb-ckpt[gdcp] @ git+https://github.com/SoraGinko28/IOBench.git"` and add `--engine gdcp`. The extra pins the packaged runtime snapshot `v0.1.0-fsdp2-perf`, derived from `69a88e8` with the Phase 1 and 2 optimizations from `cklxx/gdtensor@d495a7d`.
+
+Bench runs doctor, plan, run and score. It defaults to the one-rank `standard-v1-L0` suite, the POSIX storage adapter and a temporary local work directory. Pass `--local-work-dir` to use a directory of your own. Use `--resume` with the same output directory and target to reuse the saved plan and completed repeats. The saved plan determines the workloads on resume. Doctor runs again unless you pass `--skip-doctor`. Inspect `doctor.json` if preflight fails.
+
+The same steps can also be run individually.
+
 Choose a target directory below the storage mount and a local work directory for worker control files. Run from the installed Python environment.
 
 ```sh
@@ -17,6 +29,7 @@ The same-filesystem override is useful for a laptop. If the OS cannot verify col
 
 | Command | Required arguments | Optional arguments |
 |---|---|---|
+| bench | --target-root, --output-dir | Options from doctor, plan, run and score, plus --skip-doctor |
 | doctor | --target-root, --local-work-dir | --engine dcp/gdcp/all, --hosts, --storage-adapter, --allow-same-fs, --output |
 | plan | --suite, --target-root, --output-dir | --engine dcp/gdcp, --ranks, --device meta/cpu/cuda, --sink check/ring, --division standard/custom, --storage-budget-gib |
 | run | --plan, --local-work-dir | --hosts, --storage-adapter, --resume, --keep-checkpoints, --output-dir, --record-file-hashes, --cross-verify-device |
@@ -46,7 +59,7 @@ The built-in suites range from a one-rank tiny model (L0), through dense and MoE
 ]}
 ```
 
-Other states are model, sgd, adamw-master and flat. Layouts include hsdp, placement, dp-tp-mixed and hsdp-tp-mixed. Supply mesh as replica × shard × tensor-parallel dimensions using ASCII x, for example 2x2x2. Each target inherits case settings and may override layout and mesh dimensions. Overrides include hidden_size, intermediate_size, num_experts and tie_word_embeddings.
+Other states are model, sgd, adamw-master and flat. Layouts include hsdp, placement, dp-tp-mixed and hsdp-tp-mixed. Custom shard placement requires a PyTorch build whose FSDP2 supports `shard_placement_fn`. The built-in suites use default shard placement and run on PyTorch 2.5+. Supply mesh as replica × shard × tensor-parallel dimensions using ASCII x, for example 2x2x2. Each target inherits case settings and may override layout and mesh dimensions. Overrides include hidden_size, intermediate_size, num_experts and tie_word_embeddings.
 
 ## Engines and memory
 

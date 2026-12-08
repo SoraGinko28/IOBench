@@ -10,7 +10,7 @@ import subprocess
 import sys
 import threading
 from collections.abc import Callable
-from datetime import UTC, datetime
+from datetime import datetime, timezone
 from pathlib import Path
 from time import perf_counter
 from typing import Any, TypeVar
@@ -151,7 +151,7 @@ def checkpoint_residency(checkpoint: str | Path) -> dict[str, Any]:
     data_pages = sum(int(row["pages"]) for row in data)
     data_resident_pages = sum(int(row["resident_pages"]) for row in data)
     return {
-        "captured_at": datetime.now(UTC).isoformat(),
+        "captured_at": datetime.now(timezone.utc).isoformat(),
         "method": "fincore/mincore",
         "checkpoint": str(root.resolve()),
         "directory_exists": root.exists(),
@@ -192,7 +192,7 @@ def advise_evict_checkpoint(path: str | Path) -> dict[str, Any]:
     return {"method": "POSIX_FADV_DONTNEED", "files": files, "guaranteed_cold": False}
 
 
-def measure_call[T](
+def measure_call(
     call: Callable[[], T], checkpoint_bytes: int | None = None
 ) -> tuple[T, dict[str, Any]]:
     """Time a callable while sampling process RSS at 10 ms and collecting rusage deltas."""
@@ -321,7 +321,7 @@ def cold(path):
     )
     return {
         "cold_scope": "client_only" if verified else "unverified",
-        "checked_at": datetime.now(UTC).isoformat(),
+        "checked_at": datetime.now(timezone.utc).isoformat(),
         "eviction_method": method,
         "files": rows,
         "error": error,

@@ -232,7 +232,8 @@ def test_hosts_config_schema_and_launch_limits(tmp_path):
     # Valid rank count invokes ssh with GLOO_SOCKET_IFNAME, master_addr, and rdzv port
     spawned = []
 
-    def fake_popen(cmd):
+    def fake_popen(cmd, *, stdout):
+        assert stdout == 2
         spawned.append(cmd)
         write(tmp_path / "ranks.json", [{"ok": True}])
         proc = MagicMock()
