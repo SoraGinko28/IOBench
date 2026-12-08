@@ -17,7 +17,7 @@ from types import SimpleNamespace
 
 import torch
 
-from asb_ckpt.kimi_k2 import parameter_specs as kimi_parameter_specs
+from asb_ckpt.mla_moe import parameter_specs as mla_moe_parameter_specs
 from asb_ckpt.model_builder import (
     DTYPES,
     model_from_config,
@@ -269,7 +269,7 @@ def estimate_checkpoint(
 
     if configuration.model_type in ("kimi_k2", "deepseek_v2"):
         entries = [
-            (name, shape) for name, shape, _ in kimi_parameter_specs(configuration)
+            (name, shape) for name, shape, _ in mla_moe_parameter_specs(configuration)
         ]
     elif configuration.model_type == "qwen3_moe":
         entries = [
@@ -385,39 +385,5 @@ def estimate_checkpoint(
         "max_local_entry_bytes": max_local_entry_bytes,
         "has_empty_shards": has_empty_shards,
         "dp_replicate": dp_replicate,
-        "warnings": warnings,
-    }
-
-
-def estimate_vm_admission(est, world_size, ranks_per_vm, max_vm_pss_gib=80.0):
-    """Screen uniform VM placement with a conservative planning estimate.
-
-    Budget one GiB of baseline process memory per rank, two peak local entries
-    per rank, and a coordinator metadata estimate scaled by tensor/rank count.
-    Runtime node agents independently enforce observed PSS and MemAvailable.
-    """
-    if min(world_size, ranks_per_vm, max_vm_pss_gib) <= 0:
-        raise ValueError("World size, ranks per VM, and memory cap must be positive")
-    gib = 1 << 30
-    entry = est.get("max_local_entry_bytes", est.get("max_entry_bytes", 0))
-    coordinator = est["total_tensor_count"] * (640 + 1024 * world_size)
-    estimated = ranks_per_vm * (gib + 2 * entry + (32 << 20)) + coordinator
-    uniform = world_size % ranks_per_vm == 0
-    warnings = []
-    if not uniform:
-        warnings.append(
-            "World size requires uneven ranks per VM; choose a divisor of world size"
-        )
-    if estimated > max_vm_pss_gib * gib:
-        warnings.append(
-            f"Estimated VM PSS {estimated / gib:.2f} GiB exceeds {max_vm_pss_gib:g} GiB"
-        )
-    return {
-        "admitted": not warnings,
-        "uniform_ranks": uniform,
-        "ranks_per_vm": ranks_per_vm,
-        "node_count": (world_size + ranks_per_vm - 1) // ranks_per_vm,
-        "estimated_vm_pss_gib": estimated / gib,
-        "max_vm_pss_gib": max_vm_pss_gib,
         "warnings": warnings,
     }

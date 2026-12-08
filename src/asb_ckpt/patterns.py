@@ -1,7 +1,6 @@
 """Deterministic, position-addressable checkpoint bytes."""
 
 import hashlib
-import time
 from functools import cache, lru_cache
 
 import numpy as np
@@ -101,15 +100,3 @@ def fill_prng(
             )
         if tail:
             raw[-tail:] = _word(pool, salt, index + count).to_bytes(8, "little")[:tail]
-
-
-def benchmark_prng(total_bytes=64 << 20, chunk_bytes=8 << 20):
-    """Return decimal GB/s for a warmed pool and a reused destination."""
-    if total_bytes < 1 or chunk_bytes < 1:
-        raise ValueError("benchmark sizes must be positive")
-    target = memoryview(bytearray(min(total_bytes, chunk_bytes)))
-    fill_prng(target, "benchmark")
-    started = time.perf_counter()
-    for offset in range(0, total_bytes, len(target)):
-        fill_prng(target[: min(total_bytes - offset, len(target))], "benchmark", offset)
-    return total_bytes / (time.perf_counter() - started) / 1e9

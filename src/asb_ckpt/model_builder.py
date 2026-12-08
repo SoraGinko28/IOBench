@@ -261,9 +261,9 @@ def model_from_config(configuration: Any, dtype: torch.dtype) -> nn.Module:
     """Instantiate a meta/CPU model with exact HF parameter names and shapes."""
     model_type = getattr(configuration, "model_type", None)
     if model_type in ("kimi_k2", "deepseek_v2"):
-        from asb_ckpt.kimi_k2 import build_model as build_kimi_model
+        from asb_ckpt.mla_moe import build_model as build_mla_moe_model
 
-        return build_kimi_model(configuration, dtype)
+        return build_mla_moe_model(configuration, dtype)
     if model_type == "qwen3_moe":
         return _Qwen3MoeCausalLM(configuration).to(dtype=dtype)
     if model_type in ("llama", "qwen2"):

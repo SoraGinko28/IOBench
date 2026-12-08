@@ -8,15 +8,11 @@ import re
 import resource
 import subprocess
 import sys
-import threading
-from collections.abc import Callable
 from datetime import datetime, timezone
 from pathlib import Path
-from time import perf_counter
-from typing import Any, TypeVar
+from typing import Any
 
 DATA_SUFFIXES = (".distcp", ".safetensors")
-T = TypeVar("T")
 
 
 def checkpoint_files(path: str | Path) -> list[Path]:
@@ -190,68 +186,6 @@ def advise_evict_checkpoint(path: str | Path) -> dict[str, Any]:
             fadvise(stream.fileno(), 0, 0, dontneed)
         files.append(file.relative_to(root).as_posix())
     return {"method": "POSIX_FADV_DONTNEED", "files": files, "guaranteed_cold": False}
-
-
-def measure_call(
-    call: Callable[[], T], checkpoint_bytes: int | None = None
-) -> tuple[T, dict[str, Any]]:
-    """Time a callable while sampling process RSS at 10 ms and collecting rusage deltas."""
-    del checkpoint_bytes
-    stop = threading.Event()
-    peak = [rss_bytes()]
-
-    def sample() -> None:
-        while not stop.wait(0.01):
-            peak[0] = max(peak[0], rss_bytes())
-
-    sampler = threading.Thread(target=sample, daemon=True)
-    sampler.start()
-    before_usage = resource.getrusage(resource.RUSAGE_SELF)
-    before_io = proc_io()
-    before_rss = rss_bytes()
-    started = perf_counter()
-    try:
-        value = call()
-    finally:
-        seconds = max(perf_counter() - started, 1e-9)
-        after_usage = resource.getrusage(resource.RUSAGE_SELF)
-        after_io = proc_io()
-        after_rss = rss_bytes()
-        stop.set()
-        sampler.join()
-    peak[0] = max(peak[0], before_rss, after_rss)
-    fields = (
-        "ru_utime",
-        "ru_stime",
-        "ru_minflt",
-        "ru_majflt",
-        "ru_nvcsw",
-        "ru_nivcsw",
-        "ru_inblock",
-        "ru_oublock",
-    )
-    counters = {
-        key: getattr(after_usage, key) - getattr(before_usage, key) for key in fields
-    }
-    maxrss_bytes = (
-        after_usage.ru_maxrss
-        if sys.platform == "darwin"
-        else after_usage.ru_maxrss * 1024
-    )
-    return value, {
-        "seconds": seconds,
-        "resource_delta": counters,
-        "cpu_seconds": counters["ru_utime"] + counters["ru_stime"],
-        "average_cpu_cores": (counters["ru_utime"] + counters["ru_stime"]) / seconds,
-        "proc_io_delta": {
-            key: after_io.get(key, 0) - before_io[key] for key in before_io
-        },
-        "rss_start_bytes": before_rss,
-        "rss_end_bytes": after_rss,
-        "sampled_peak_rss_bytes": peak[0],
-        "rss_sample_interval_ms": 10,
-        "process_high_water_rss_bytes": maxrss_bytes,
-    }
 
 
 def sample_pss(fd):

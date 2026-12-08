@@ -229,10 +229,3 @@ class SlaPolicy(Contract):
 class CliError(Contract):
     code: str
     detail: str
-
-
-@dataclass
-class MetricDelta:
-    a: float
-    b: float
-    delta_percent: float | None
