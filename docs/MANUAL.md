@@ -8,7 +8,7 @@ Install with `pip install git+https://github.com/SoraGinko28/IOBench.git` and ru
 asb-ckpt bench --target-root /mnt/target/ckpt --output-dir ./out
 ```
 
-For GDCP, install `pip install "asb-ckpt[gdcp] @ git+https://github.com/SoraGinko28/IOBench.git"` and add `--engine gdcp`. The extra pins the packaged runtime snapshot `v0.1.0-fsdp2-perf`, derived from `69a88e8` with the Phase 1 and 2 optimizations from `cklxx/gdtensor@d495a7d`.
+For GDCP, install `pip install "asb-ckpt[gdcp] @ git+https://github.com/SoraGinko28/IOBench.git"` and add `--engine gdcp`. The extra pins the packaged runtime snapshot `v0.1.1-fsdp2-perf`, including Phase 1/2 planning optimizations (`cklxx/gdtensor@d495a7d`), O(1) optimizer mesh indexing, and validated load-plan reuse.
 
 Bench runs doctor, plan, run and score. It defaults to the one-rank `standard-v1-L0` suite, the POSIX storage adapter and a temporary local work directory. Pass `--local-work-dir` to use a directory of your own. Use `--resume` with the same output directory and target to reuse the saved plan and completed repeats. The saved plan determines the workloads on resume. Doctor runs again unless you pass `--skip-doctor`. Inspect `doctor.json` if preflight fails.
 

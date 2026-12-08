@@ -16,7 +16,7 @@ pip install "asb-ckpt[gdcp] @ git+https://github.com/SoraGinko28/IOBench.git"
 asb-ckpt bench --engine gdcp --target-root /mnt/target/ckpt --output-dir ./out
 ```
 
-From a checkout, `pip install ".[gdcp]"` installs both engines. The GDCP extra pins `v0.1.0-fsdp2-perf`, a runtime snapshot of `69a88e8` incorporating the Phase 1 and 2 optimizations from `cklxx/gdtensor@d495a7d`.
+From a checkout, `pip install ".[gdcp]"` installs both engines. The GDCP extra pins `v0.1.1-fsdp2-perf`, a runtime snapshot with Phase 1/2 planning optimizations (`cklxx/gdtensor@d495a7d`), O(1) optimizer mesh indexing, and validated load-plan reuse.
 
 To run in Docker from the checkout, mount your storage device and a report directory.
 

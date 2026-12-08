@@ -24,6 +24,7 @@ _STAGE_HOOKS = (
     ("gdcp.core", "_prepare_load_view", "cpu_plan_s"),
     ("gdcp.core", "validate_single_writer_save", "cpu_plan_s"),
     ("gdcp.core", "rank_load_files", "cpu_plan_s"),
+    ("gdcp.core", "prepare_rank_load", "cpu_plan_s"),
     ("gdcp.core", "rank_save", "cpu_plan_s"),
     ("gdcp.core", "rank_load", "cpu_plan_s"),
     ("gdcp.hf", "_save_prepare", "cpu_plan_s"),
