@@ -1,0 +1,41 @@
+{
+  "schema_version": "1.0",
+  "cases": [
+    {
+      "case_id": "70b",
+      "model": "70b",
+      "ranks": 8,
+      "state": "adamw-master",
+      "repeats": 1,
+      "reshard_targets": [
+        {
+          "ranks": 16
+        }
+      ]
+    },
+    {
+      "case_id": "110b",
+      "model": "110b",
+      "ranks": 8,
+      "state": "adamw-master",
+      "repeats": 1,
+      "reshard_targets": [
+        {
+          "ranks": 16
+        }
+      ]
+    },
+    {
+      "case_id": "kimi-k2",
+      "model": "kimi-k2",
+      "ranks": 8,
+      "state": "adamw-master",
+      "repeats": 1,
+      "reshard_targets": [
+        {
+          "ranks": 16
+        }
+      ]
+    }
+  ]
+}

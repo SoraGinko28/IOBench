@@ -1,0 +1,29 @@
+{
+  "schema_version": "1.0",
+  "cases": [
+    {
+      "case_id": "tiny",
+      "model": "tiny",
+      "ranks": 2,
+      "state": "adamw",
+      "repeats": 1,
+      "reshard_targets": [
+        {
+          "ranks": 3
+        }
+      ]
+    },
+    {
+      "case_id": "kimi-k2-tiny",
+      "model": "kimi-k2-tiny",
+      "ranks": 2,
+      "state": "adamw",
+      "repeats": 1,
+      "reshard_targets": [
+        {
+          "ranks": 3
+        }
+      ]
+    }
+  ]
+}

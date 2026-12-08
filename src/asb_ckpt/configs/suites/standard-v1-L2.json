@@ -1,0 +1,37 @@
+{
+  "schema_version": "1.0",
+  "cases": [
+    {
+      "case_id": "7b-w2",
+      "model": "7b",
+      "ranks": 2,
+      "state": "adamw",
+      "repeats": 3,
+      "reshard_targets": []
+    },
+    {
+      "case_id": "7b",
+      "model": "7b",
+      "ranks": 4,
+      "state": "adamw",
+      "repeats": 3,
+      "reshard_targets": [
+        {
+          "ranks": 8
+        }
+      ]
+    },
+    {
+      "case_id": "32b",
+      "model": "32b",
+      "ranks": 4,
+      "state": "adamw",
+      "repeats": 3,
+      "reshard_targets": [
+        {
+          "ranks": 8
+        }
+      ]
+    }
+  ]
+}

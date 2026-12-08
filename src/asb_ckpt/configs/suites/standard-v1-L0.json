@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "cases": [
+    {
+      "case_id": "tiny",
+      "model": "tiny",
+      "ranks": 1,
+      "state": "model",
+      "repeats": 1,
+      "reshard_targets": []
+    }
+  ]
+}
