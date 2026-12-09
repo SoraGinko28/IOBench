@@ -8,7 +8,7 @@ Install with `pip install git+https://github.com/SoraGinko28/IOBench.git` and ru
 asb-ckpt bench --target-root /mnt/target/ckpt --output-dir ./out
 ```
 
-For GDCP, install `pip install "asb-ckpt[gdcp] @ git+https://github.com/SoraGinko28/IOBench.git"` and add `--engine gdcp`. The extra pins the packaged runtime snapshot `v0.1.1-fsdp2-perf`, including Phase 1/2 planning optimizations (`cklxx/gdtensor@d495a7d`), O(1) optimizer mesh indexing, and validated load-plan reuse.
+For GDCP, install `pip install "asb-ckpt[gdcp] @ git+https://github.com/SoraGinko28/IOBench.git"` and add `--engine gdcp`. The extra pins GDCP `v0.2.0`, which packages the FSDP2 and Megatron adapters. This benchmark uses the FSDP2 adapter. The runtime includes Phase 1 and Phase 2 planning optimizations, indexes optimizer meshes in O(1) time, and reuses validated rank load plans between preflight and execution. For DCP-format checkpoints, upstream PR #17 adds zero-copy reads for supported layouts and PR #18 adds parallel streaming writes.
 
 Bench runs doctor, plan, run and score. It defaults to the one-rank `standard-v1-L0` suite, the POSIX storage adapter and a temporary local work directory. Pass `--local-work-dir` to use a directory of your own. Use `--resume` with the same output directory and target to reuse the saved plan and completed repeats. The saved plan determines the workloads on resume. Doctor runs again unless you pass `--skip-doctor`. Inspect `doctor.json` if preflight fails.
 
